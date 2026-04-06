@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <meta name="description" content="© 2025–2026 Jessie Math 捷析老師. All rights reserved.">
+    <meta property="og:title" content="Jessie Math捷析 - 公倍數與公因數">
+    <meta property="og:description" content="© 2025–2026 Jessie Math 捷析老師. All rights reserved.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="g5-u4.png">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1536">
+    <meta property="og:image:alt" content="Jessie Math 遊戲封面">
+    <link rel="image_src" href="g5-u4.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Jessie Math捷析 - 公倍數與公因數">
+    <meta name="twitter:description" content="© 2025–2026 Jessie Math 捷析老師. All rights reserved.">
+    <meta name="twitter:image" content="g5-u4.png">
+
+    <title>Jessie Math捷析 - 公倍數與公因數</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #F39C12;
+            --bg-color: #F8F9FA;
+            --text-color: #2C3E50;
+            --correct-color: #2ECC71;
+            --wrong-color: #E74C3C;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            /* 背景加入 jessie logo.jpg，涵蓋整個畫面且固定 */
+            background-color: var(--bg-color);
+            background-image: url('jessie logo.jpg');
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            
+            color: var(--text-color);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 手機直向強制轉向提示 (寬度小於 767px 視為手機，平板不受限) */
+        #orientation-warning {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.95);
+            color: white;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        @media screen and (max-width: 767px) and (orientation: portrait) {
+            #orientation-warning { display: flex; }
+            #app-container, footer { display: none !important; }
+        }
+
+        #app-container {
+            flex: 1;
+        }
+
+        /* 導覽列 (Hero區) - 微調半透明背景確保品牌字體清晰 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo-circle {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #E67E22;
+            border-radius: 50%;
+            background-image: url('JESSIEMATH-Q.png');
+            background-size: cover;
+            background-position: center;
+            background-color: transparent;
+        }
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2C3E50;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.9);
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 8px 15px;
+            border: 1px solid var(--primary-color);
+            border-radius: 20px;
+            color: var(--primary-color);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .nav-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 畫面切換 */
+        .screen {
+            display: none;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* 元件樣式 - 卡片增加半透明效果，透出背景 */
+        .btn {
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:hover { filter: brightness(1.1); }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        /* 輸入與規則區 */
+        #input-name {
+            font-size: 1.2rem;
+            padding: 10px;
+            border: 2px solid #BDC3C7;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 15px;
+        }
+        .rules-list { line-height: 1.8; font-size: 1.1rem; }
+        .highlight { color: var(--secondary-color); font-weight: bold; }
+
+        /* 選單區 */
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .select-btn {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #BDC3C7;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .select-btn.selected {
+            border-color: var(--primary-color);
+            background: #EBF5FB;
+            font-weight: bold;
+        }
+
+        /* 遊戲區 */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .stat-box { font-size: 1.2rem; font-weight: bold; }
+        #timer { color: var(--wrong-color); font-size: 1.5rem; }
+        #combo-display { color: var(--secondary-color); font-size: 1.2rem; animation: pulse 0.5s infinite alternate; display: none; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+        
+        .question-box {
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 30px;
+            background: rgba(214, 234, 248, 0.95);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .option-btn {
+            padding: 20px;
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #BDC3C7;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .option-btn:hover { background: #F4F6F7; transform: translateY(-2px); }
+        .option-btn.correct { background: var(--correct-color); color: white; border-color: var(--correct-color); }
+        .option-btn.wrong { background: var(--wrong-color); color: white; border-color: var(--wrong-color); }
+
+        .game-controls { margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+        /* 透明白板 (可拖曳) */
+        #whiteboard-container {
+            position: fixed;
+            top: 150px;
+            right: 20px;
+            width: 300px;
+            height: 300px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            resize: both;
+            overflow: hidden;
+        }
+        #whiteboard-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        canvas { width: 100%; height: calc(100% - 30px); touch-action: none; background: transparent; }
+
+        /* 捷析老師啦啦隊 */
+        .cheerleader {
+            position: fixed;
+            bottom: -350px;
+            width: 300px;
+            z-index: 2000;
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .cheerleader.show { bottom: 20px; }
+        .cheerleader.left { left: 20px; }
+        .cheerleader.right { right: 20px; }
+        .cheerleader img { width: 300px; height: auto; drop-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .speech-bubble {
+            background: white;
+            border: 2px solid var(--secondary-color);
+            border-radius: 15px;
+            padding: 10px 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: -20px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* 復盤與排行榜 */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #F4F6F7; }
+        .review-item { margin-bottom: 15px; padding: 15px; border-radius: 8px; background: rgba(255, 255, 255, 0.9); border-left: 5px solid #ccc; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .review-item.correct { border-left-color: var(--correct-color); }
+        .review-item.wrong { border-left-color: var(--wrong-color); }
+        
+        .medal { font-size: 1.5rem; }
+
+        /* ================= Footer 樣式 ================= */
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            background: transparent;
+        }
+        .footer-pill {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(44, 62, 80, 0.9);
+            color: #FFFFFF;
+            padding: 12px 30px;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+        .footer-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+        }
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .footer-icon {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+        }
+        @media screen and (max-width: 600px) {
+            .footer-pill {
+                flex-direction: column;
+                text-align: center;
+                border-radius: 20px;
+            }
+            .footer-left, .footer-right {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="orientation-warning">
+    <div style="font-size: 4rem;">🔄</div>
+    <p>為了獲得最佳遊戲體驗，<br>請將手機設備轉為橫向。</p>
+</div>
+
+<div id="app-container">
+    <header>
+        <div class="logo-container">
+            <div class="logo-circle"></div>
+            <div class="brand-title">Jessie Math捷析</div>
+        </div>
+        <div class="nav-buttons">
+            <a href="https://jessiemath0703-chu.github.io/website2/" class="nav-btn">🏠 首頁</a>
+            <a href="https://jessiemath0703-chu.github.io/Game-Lobby/" class="nav-btn">🎮 遊戲大廳</a>
+            <a href="https://jessiemath0703-chu.github.io/Game-Lobby/#g5-u4" class="nav-btn">🔙 G5公倍數與公因數</a>
+        </div>
+    </header>
+
+    <div id="screen-login" class="screen active">
+        <div class="card" style="max-width: 600px; margin: 50px auto; text-align: center;">
+            <h2>歡迎來到捷析數學挑戰！</h2>
+            <p>請輸入你的挑戰者名稱：</p>
+            <input type="text" id="input-name" placeholder="輸入姓名...">
+            
+            <div class="card" style="text-align: left; background: rgba(249, 235, 234, 0.9);">
+                <h3>📜 遊戲規則</h3>
+                <ul class="rules-list">
+                    <li>⏱️ 依據難度有不同的時間限制。</li>
+                    <li>✅ 答對一題 <span class="highlight">加 5 秒</span>，答錯一題 <span style="color:red;font-weight:bold;">扣 5 秒</span>。</li>
+                    <li>🔥 連續答對觸發 <span class="highlight">Combo</span>，分數倍率飆升！</li>
+                    <li>📝 遊戲中可開啟「透明白板」隨時計算。</li>
+                    <li>👩‍🏫 捷析老師會隨機出現為你加油！</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="login()">進入關卡選單 ➡️</button>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <div class="card">
+            <h2>哈囉，<span id="display-name" class="highlight"></span>！請選擇你的挑戰：</h2>
+            
+            <h3>1. 選擇關卡</h3>
+            <div class="grid-options" id="level-options">
+                <div class="select-btn selected" onclick="selectOption('level', 1, this)">第一關：公倍數與最小公倍數</div>
+                <div class="select-btn" onclick="selectOption('level', 2, this)">第二關：公因數與最大公因數</div>
+                <div class="select-btn" onclick="selectOption('level', 3, this)">第三關：解題與應用</div>
+            </div>
+
+            <h3 style="margin-top: 30px;">2. 選擇難度</h3>
+            <div class="grid-options" id="diff-options">
+                <div class="select-btn selected" onclick="selectOption('diff', 90, this)">基礎 (90秒)</div>
+                <div class="select-btn" onclick="selectOption('diff', 60, this)">進階 (60秒)</div>
+                <div class="select-btn" onclick="selectOption('diff', 45, this)">魔王 (45秒)</div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" style="font-size: 1.3rem; padding: 15px 40px;" onclick="startGame()">開始遊戲 🚀</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🏆 英雄排行榜 (Top 10)</h3>
+            <div style="overflow-x: auto;">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>名次</th>
+                            <th>玩家</th>
+                            <th>關卡</th>
+                            <th>難度</th>
+                            <th>分數 (答對/總題數)</th>
+                            <th>時間</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div class="stat-box">👤 <span id="game-player"></span></div>
+            <div class="stat-box">⭐ 分數: <span id="score">0</span> <span id="combo-display"></span></div>
+            <div class="stat-box" id="timer">⏱️ 00:00</div>
+        </div>
+
+        <div class="question-box" id="question-text">載入題目中...</div>
+        
+        <div class="options-grid" id="options-container">
+        </div>
+
+        <div class="game-controls">
+            <button class="btn" style="background:#8E44AD;" onclick="toggleWhiteboard()">✏️ 白板</button>
+            <button class="btn" style="background:#F39C12;" id="pause-btn" onclick="togglePause()">⏸️ 暫停</button>
+            <button class="btn" style="background:#3498DB;" onclick="restartGame()">🔄 重來</button>
+            <button class="btn" style="background:#E74C3C;" onclick="goMainMenu()">🏠 回主選單</button>
+        </div>
+    </div>
+
+    <div id="screen-review" class="screen">
+        <div class="card" style="text-align: center;">
+            <h2>🎉 挑戰結束！</h2>
+            <h1 class="highlight" style="font-size: 3rem; margin: 10px 0;">總分：<span id="final-score">0</span></h1>
+            
+            <div style="display: flex; justify-content: center; gap: 30px; font-size: 1.3rem; margin-bottom: 20px; font-weight: bold;">
+                <div style="color: var(--correct-color);">✅ 答對題數：<span id="final-correct">0</span> / <span id="final-total1">0</span> 題</div>
+                <div style="color: var(--wrong-color);">❌ 答錯題數：<span id="final-wrong">0</span> / <span id="final-total2">0</span> 題</div>
+            </div>
+
+            <button class="btn" onclick="saveAndGoMenu()">結算並回主選單 🏠</button>
+        </div>
+
+        <div class="card">
+            <h3>📝 錯題復盤機制</h3>
+            <div id="review-list">
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-pill">
+        <div class="footer-left">
+            <div class="footer-dot" aria-hidden="true"></div>
+            <div class="footer-copy">© 2025–2026 Jessie Math 捷析老師. All rights reserved.</div>
+        </div>
+        <div class="footer-right">
+            <div class="footer-icon" aria-hidden="true"><i class="fas fa-compass"></i></div>
+            <div class="footer-tagline">數學不迷路，捷析Jessie帶你走向理解。</div>
+        </div>
+    </div>
+</footer>
+
+<div id="whiteboard-container">
+    <div id="whiteboard-header">
+        <span>計算白板 (拖曳移動)</span>
+        <button onclick="clearWhiteboard()" style="background:none;border:none;color:white;cursor:pointer;">🗑️清除</button>
+    </div>
+    <canvas id="whiteboard"></canvas>
+</div>
+
+<div id="cheerleader" class="cheerleader">
+    <div class="speech-bubble" id="cheer-text">加油！</div>
+    <img id="cheer-img" src="" alt="Teacher Jessie">
+</div>
+
+<script>
+    // --- 全域變數 ---
+    let playerName = "";
+    let selectedLevel = 1;
+    let selectedDiff = 90;
+    let levelName = "公倍數與最小公倍數";
+    
+    let timerInterval;
+    let timeLeft = 0;
+    let isPaused = false;
+    
+    let score = 0;
+    let combo = 0;
+    let questionCount = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    
+    let currentQuestion = {};
+    let questionHistory = []; 
+    let usedQuestions = new Set(); // 記錄該局出過的題目防止重複
+
+    const cheerWordsCorrect = ["太棒了！", "算得漂亮！", "完全正確！", "繼續保持！Combo！", "捷析老師為你驕傲！"];
+    const cheerWordsWrong = ["沒關係，再想一下！", "差一點點，加油！", "失敗為成功之母！", "深呼吸，看清楚題目喔！", "別氣餒，捷析老師陪你！"];
+
+    // --- 畫面切換 ---
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function login() {
+        const name = document.getElementById('input-name').value.trim();
+        if (!name) { alert("請輸入挑戰者名稱！"); return; }
+        playerName = name;
+        document.getElementById('display-name').innerText = playerName;
+        showScreen('screen-menu');
+        loadLeaderboard();
+    }
+
+    function selectOption(type, value, btnElem) {
+        document.querySelectorAll(`#${type}-options .select-btn`).forEach(b => b.classList.remove('selected'));
+        btnElem.classList.add('selected');
+        if (type === 'level') {
+            selectedLevel = value;
+            levelName = btnElem.innerText.split('：')[1] || btnElem.innerText;
+        }
+        if (type === 'diff') selectedDiff = value;
+    }
+
+    // --- 數學邏輯工具 ---
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function lcm(a, b) { return (a * b) / gcd(a, b); }
+    function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    // --- 題目生成器 (無限題庫 + 防重複機制) ---
+    function generateQuestion() {
+        let q = "", a = 0;
+        let num1, num2;
+        let attempts = 0;
+
+        // 使用迴圈確保題目不重複
+        do {
+            attempts++;
+            if (selectedLevel === 1) {
+                // 公倍數與最小公倍數 (擴大隨機範圍)
+                num1 = getRandomInt(4, 30);
+                num2 = getRandomInt(4, 30);
+                while(num1 === num2 || lcm(num1,num2) > 300) { 
+                    num1 = getRandomInt(4, 30); 
+                    num2 = getRandomInt(4, 30); 
+                }
+                a = lcm(num1, num2);
+                q = `求 ${num1} 和 ${num2} 的最小公倍數是多少？`;
+            } 
+            else if (selectedLevel === 2) {
+                // 公因數與最大公因數 (擴大隨機範圍)
+                let commonFactor = getRandomInt(2, 25);
+                let multiplier1 = getRandomInt(1, 8);
+                let multiplier2 = getRandomInt(1, 8);
+                while (multiplier1 === multiplier2 || gcd(multiplier1, multiplier2) !== 1) {
+                    multiplier2 = getRandomInt(1, 8);
+                }
+                num1 = commonFactor * multiplier1;
+                num2 = commonFactor * multiplier2;
+                a = gcd(num1, num2);
+                q = `求 ${num1} 和 ${num2} 的最大公因數是多少？`;
+            } 
+            else if (selectedLevel === 3) {
+                // 解題與應用 (擴充為 8 種情境模板)
+                let scenario = getRandomInt(1, 8);
+                if(scenario === 1) {
+                    num1 = getRandomInt(6, 20); num2 = getRandomInt(6, 20);
+                    while(num1 === num2) num2 = getRandomInt(6, 20);
+                    a = lcm(num1, num2);
+                    q = `紅線公車每 ${num1} 分鐘發一班，藍線每 ${num2} 分鐘發一班。若兩車同時發車，最少要經過幾分鐘後會再次同時發車？`;
+                } else if (scenario === 2) {
+                    let cf = getRandomInt(4, 15);
+                    let m1 = getRandomInt(2, 6), m2 = getRandomInt(2, 6);
+                    while(gcd(m1, m2) !== 1) m2 = getRandomInt(2, 6);
+                    num1 = cf * m1; num2 = cf * m2;
+                    a = gcd(num1, num2);
+                    q = `有 ${num1} 顆糖果和 ${num2} 塊餅乾，要平分給學生，每人拿到的糖果一樣多，餅乾也一樣多，且剛好分完。最多可分給幾位學生？`;
+                } else if (scenario === 3) {
+                    num1 = getRandomInt(4, 15); num2 = getRandomInt(4, 15);
+                    while(num1 === num2) num2 = getRandomInt(4, 15);
+                    a = lcm(num1, num2);
+                    q = `農場採收了一批蘋果，每 ${num1} 顆裝一盒，或每 ${num2} 顆裝一盒，都剛好可以裝完。這批蘋果最少有幾顆？`;
+                } else if (scenario === 4) {
+                    let cf = getRandomInt(5, 20);
+                    let m1 = getRandomInt(3, 7), m2 = getRandomInt(3, 7);
+                    while(gcd(m1, m2) !== 1) m2 = getRandomInt(3, 7);
+                    num1 = cf * m1; num2 = cf * m2;
+                    a = gcd(num1, num2);
+                    q = `男生有 ${num1} 人，女生有 ${num2} 人。如果要分組，每組人數都要相同，且男女生不能混合在同一組。每組最多有幾人？`;
+                } else if (scenario === 5) {
+                    num1 = getRandomInt(5, 20); num2 = getRandomInt(5, 20);
+                    while(num1 === num2) num2 = getRandomInt(5, 20);
+                    a = lcm(num1, num2);
+                    q = `用長 ${num1} 公分、寬 ${num2} 公分的長方形紙卡，要在不重疊的情況下拼出一個最小的正方形。這個正方形的邊長是多少公分？`;
+                } else if (scenario === 6) {
+                    num1 = getRandomInt(3, 12); num2 = getRandomInt(3, 12);
+                    while(num1 === num2) num2 = getRandomInt(3, 12);
+                    a = lcm(num1, num2);
+                    q = `小明每 ${num1} 天去一次圖書館，小華每 ${num2} 天去一次。今天兩人同時去圖書館，最少幾天後兩人會再次同時去？`;
+                } else if (scenario === 7) {
+                    let cf = getRandomInt(3, 15);
+                    let m1 = getRandomInt(4, 10), m2 = getRandomInt(4, 10);
+                    while(gcd(m1, m2) !== 1) m2 = getRandomInt(4, 10);
+                    num1 = cf * m1; num2 = cf * m2;
+                    a = gcd(num1, num2);
+                    q = `長方形花圃長 ${num1} 公尺、寬 ${num2} 公尺，要在四周種樹，四個角落都要種，且每棵樹的間距相等。間距最大是幾公尺？`;
+                } else {
+                    let cf = getRandomInt(5, 18);
+                    let m1 = getRandomInt(2, 5), m2 = getRandomInt(2, 5);
+                    while(gcd(m1, m2) !== 1) m2 = getRandomInt(2, 5);
+                    num1 = cf * m1; num2 = cf * m2;
+                    a = gcd(num1, num2);
+                    q = `有 ${num1} 朵紅花和 ${num2} 朵白花，要紮成花束，每束的紅花一樣多，白花也一樣多，最多可紮成幾束？`;
+                }
+            }
+        // 如果題目已經出過，而且嘗試次數少於 100 次，就重新生成
+        } while (usedQuestions.has(q) && attempts < 100);
+        
+        // 將新題目加入已出題庫
+        usedQuestions.add(q);
+
+        // 使用 Set 來產生 4 個「不重複」的選項
+        let optionsSet = new Set();
+        optionsSet.add(a); // 先把正確答案塞進去
+        
+        while(optionsSet.size < 4) {
+            let offset = getRandomInt(-20, 30);
+            if (offset === 0) continue;
+            let fakeAns = a + offset;
+            // 排除不合邏輯的負數或 0
+            if (fakeAns > 0 && !optionsSet.has(fakeAns)) {
+                optionsSet.add(fakeAns);
+            }
+        }
+
+        // 轉成陣列並洗牌
+        let options = Array.from(optionsSet);
+        options.sort(() => Math.random() - 0.5);
+
+        currentQuestion = { question: q, answer: a, options: options };
+        
+        document.getElementById('question-text').innerText = q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleAnswer(opt, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    // --- 遊戲核心邏輯 ---
+    function startGame() {
+        if(!levelName) levelName = "公倍數與最小公倍數"; 
+        score = 0; combo = 0; questionCount = 0; correctCount = 0; wrongCount = 0;
+        questionHistory = [];
+        usedQuestions.clear(); // 新的一局清空已出題目
+        timeLeft = selectedDiff;
+        isPaused = false;
+        
+        document.getElementById('game-player').innerText = playerName;
+        document.getElementById('pause-btn').innerText = "⏸️ 暫停";
+        updateHUD();
+        
+        showScreen('screen-game');
+        generateQuestion();
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(gameTick, 1000);
+    }
+
+    function restartGame() {
+        clearInterval(timerInterval);
+        startGame();
+    }
+
+    function goMainMenu() {
+        clearInterval(timerInterval);
+        isPaused = false;
+        showScreen('screen-menu');
+    }
+
+    function gameTick() {
+        if(isPaused) return;
+        timeLeft--;
+        updateHUD();
+        if(timeLeft <= 0) {
+            endGame();
+        }
+    }
+
+    function updateHUD() {
+        document.getElementById('timer').innerText = `⏱️ ${Math.max(0, timeLeft)}秒`;
+        document.getElementById('score').innerText = score;
+        const cd = document.getElementById('combo-display');
+        if(combo > 1) {
+            cd.style.display = "inline";
+            cd.innerText = `(${combo} 連擊!)`;
+        } else {
+            cd.style.display = "none";
+        }
+    }
+
+    function handleAnswer(selectedVal, btnElem) {
+        if(isPaused) return;
+        questionCount++;
+        
+        // 停用所有按鈕防止重複點擊
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+        const isCorrect = (selectedVal === currentQuestion.answer);
+        
+        if(isCorrect) {
+            btnElem.classList.add('correct');
+            correctCount++;
+            combo++;
+            score += 10 * combo;
+            timeLeft += 5; // 獎勵時間
+            triggerCheerleader(true);
+        } else {
+            btnElem.classList.add('wrong');
+            wrongCount++;
+            combo = 0;
+            timeLeft -= 5; // 懲罰時間
+            // 標示正確答案
+            document.querySelectorAll('.option-btn').forEach(b => {
+                if(parseInt(b.innerText) === currentQuestion.answer) b.classList.add('correct');
+            });
+            triggerCheerleader(false);
+        }
+
+        updateHUD();
+
+        // 紀錄復盤
+        questionHistory.push({
+            q: currentQuestion.question,
+            userAns: selectedVal,
+            correctAns: currentQuestion.answer,
+            isCorrect: isCorrect
+        });
+
+        setTimeout(() => {
+            if(timeLeft > 0) generateQuestion();
+            else endGame();
+        }, 1200);
+    }
+
+    function togglePause() {
+        isPaused = !isPaused;
+        document.getElementById('pause-btn').innerText = isPaused ? "▶️ 繼續" : "⏸️ 暫停";
+        if(isPaused) {
+            document.getElementById('question-text').innerText = "遊戲暫停中...";
+            document.getElementById('options-container').style.display = "none";
+        } else {
+            document.getElementById('question-text').innerText = currentQuestion.question;
+            document.getElementById('options-container').style.display = "grid";
+        }
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        // 更新結算數值顯示（答對 / 總數，答錯 / 總數）
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('final-correct').innerText = correctCount;
+        document.getElementById('final-total1').innerText = questionCount;
+        document.getElementById('final-wrong').innerText = wrongCount;
+        document.getElementById('final-total2').innerText = questionCount;
+        
+        renderReview();
+        showScreen('screen-review');
+    }
+
+    // --- 啦啦隊邏輯 ---
+    function triggerCheerleader(isCorrect) {
+        const cl = document.getElementById('cheerleader');
+        const img = document.getElementById('cheer-img');
+        const txt = document.getElementById('cheer-text');
+        
+        const isLeft = Math.random() > 0.5;
+        cl.className = `cheerleader ${isLeft ? 'left' : 'right'}`;
+        img.src = isLeft ? 'jessie.png' : 'JESSIEMATH-Q.png'; 
+        
+        const wordsArr = isCorrect ? cheerWordsCorrect : cheerWordsWrong;
+        txt.innerText = wordsArr[Math.floor(Math.random() * wordsArr.length)];
+        txt.style.color = isCorrect ? "var(--correct-color)" : "var(--wrong-color)";
+
+        cl.classList.add('show');
+        setTimeout(() => { cl.classList.remove('show'); }, 2500);
+    }
+
+    // --- 復盤與排行榜 ---
+    function renderReview() {
+        const list = document.getElementById('review-list');
+        list.innerHTML = "";
+        if(questionHistory.length === 0) {
+            list.innerHTML = "<p>沒有作答紀錄。</p>";
+            return;
+        }
+
+        questionHistory.forEach((item, i) => {
+            const div = document.createElement('div');
+            div.className = `review-item ${item.isCorrect ? 'correct' : 'wrong'}`;
+            div.innerHTML = `
+                <strong>Q${i+1}: ${item.q}</strong><br>
+                你的答案: <span style="color:${item.isCorrect ? 'var(--correct-color)' : 'var(--wrong-color)'}">${item.userAns}</span> 
+                ${!item.isCorrect ? `| 正確答案: <span style="color:var(--correct-color)">${item.correctAns}</span>` : ''}
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function saveAndGoMenu() {
+        if(score > 0 || questionCount > 0) {
+            let records = JSON.parse(localStorage.getItem('jessieMathRecords') || '[]');
+            let diffText = selectedDiff === 90 ? "基礎" : (selectedDiff === 60 ? "進階" : "魔王");
+            let dateStr = new Date().toLocaleString('zh-TW', {hour12:false});
+            
+            records.push({
+                player: playerName,
+                level: levelName,
+                diff: diffText,
+                score: score,
+                correct: correctCount,
+                total: questionCount,
+                date: dateStr
+            });
+            
+            // 依分數排序
+            records.sort((a, b) => b.score - a.score);
+            records = records.slice(0, 10); 
+            localStorage.setItem('jessieMathRecords', JSON.stringify(records));
+        }
+        
+        loadLeaderboard();
+        showScreen('screen-menu');
+    }
+
+    function loadLeaderboard() {
+        const tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = "";
+        let records = JSON.parse(localStorage.getItem('jessieMathRecords') || '[]');
+        
+        records.forEach((r, i) => {
+            let medal = (i+1) + "th";
+            if(i === 0) medal = "🥇 第一名";
+            if(i === 1) medal = "🥈 第二名";
+            if(i === 2) medal = "🥉 第三名";
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="medal">${medal}</td>
+                <td><strong>${r.player}</strong></td>
+                <td>${r.level}</td>
+                <td>${r.diff}</td>
+                <td style="color:var(--primary-color); font-weight:bold;">${r.score} (${r.correct}/${r.total})</td>
+                <td style="font-size:0.9em;color:#7f8c8d;">${r.date}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // --- 白板邏輯 ---
+    const wbContainer = document.getElementById('whiteboard-container');
+    const wbHeader = document.getElementById('whiteboard-header');
+    const canvas = document.getElementById('whiteboard');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false, isDragging = false;
+    let startX, startY, initialX, initialY;
+
+    function toggleWhiteboard() {
+        if(wbContainer.style.display === "none" || wbContainer.style.display === "") {
+            wbContainer.style.display = "block";
+            resizeCanvas();
+        } else {
+            wbContainer.style.display = "none";
+        }
+    }
+
+    function clearWhiteboard() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        ctx.strokeStyle = "blue";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+    }
+
+    canvas.addEventListener('mousedown', e => { isDrawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+    canvas.addEventListener('mousemove', e => { if(isDrawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); }});
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mouseout', () => isDrawing = false);
+    
+    canvas.addEventListener('touchstart', e => {
+        isDrawing = true; 
+        const rect = canvas.getBoundingClientRect();
+        ctx.beginPath(); 
+        ctx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+    });
+    canvas.addEventListener('touchmove', e => {
+        e.preventDefault(); 
+        if(isDrawing) {
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top); 
+            ctx.stroke();
+        }
+    }, {passive: false});
+    canvas.addEventListener('touchend', () => isDrawing = false);
+
+    wbHeader.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+    
+    wbHeader.addEventListener('touchstart', e => dragStart(e.touches[0]));
+    document.addEventListener('touchmove', e => { if(isDragging) drag(e.touches[0]); }, {passive: false});
+    document.addEventListener('touchend', dragEnd);
+
+    function dragStart(e) {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = wbContainer.getBoundingClientRect();
+        initialX = rect.left;
+        initialY = rect.top;
+    }
+
+    function drag(e) {
+        if(!isDragging) return;
+        e.preventDefault();
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        wbContainer.style.left = `${initialX + dx}px`;
+        wbContainer.style.top = `${initialY + dy}px`;
+        wbContainer.style.right = "auto"; 
+    }
+
+    function dragEnd() { isDragging = false; }
+    
+    // 初始化載入 Leaderboard
+    window.onload = () => { loadLeaderboard(); };
+
+</script>
+</body>
+</html>
